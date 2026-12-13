@@ -7,7 +7,7 @@
 **Check a brand name before you fall in love with it.** One command tells you which domains are still free and
 whether a live trademark that looks or sounds like your name already exists in your line of business.
 
-🇵🇱 [Instrukcja po polsku](docs/GUIDE.pl.md)
+📖 [User guide](docs/GUIDE.md) · 🇵🇱 [Instrukcja po polsku](docs/GUIDE.pl.md)
 
 ```text
 $ npm run check -- "Example Labs" "Sample Software" --tlds com,dev      # illustrative output
