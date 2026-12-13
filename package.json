@@ -21,5 +21,28 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "Apache-2.0",
+  "author": "Łukasz Zychal (https://github.com/lukaszzychal)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lukaszzychal/brand-check.git"
+  },
+  "homepage": "https://github.com/lukaszzychal/brand-check#readme",
+  "keywords": [
+    "trademark",
+    "brand",
+    "naming",
+    "domain",
+    "rdap",
+    "euipo",
+    "tmview",
+    "cli"
+  ],
+  "files": [
+    "src",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ]
 }

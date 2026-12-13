@@ -1,33 +1,140 @@
 # brand-check
 
-Pre-screens brand names before you buy a domain: free domains (RDAP, no account needed) and live look-alike
-trademarks in your Nice classes (TMview: EUIPO plus EU national offices such as the Polish UPRP).
+[![CI](https://github.com/lukaszzychal/brand-check/actions/workflows/ci.yml/badge.svg)](https://github.com/lukaszzychal/brand-check/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-339933)
 
-It is a filter, not legal advice. Have a trademark attorney confirm the name you pick.
+**Check a brand name before you fall in love with it.** One command tells you which domains are still free and
+whether a live trademark that looks or sounds like your name already exists in your line of business.
+
+🇵🇱 [Instrukcja po polsku](docs/GUIDE.pl.md)
+
+```text
+$ npm run check -- "Example Labs" "Sample Software" --tlds com,dev      # illustrative output
+
+| Name            | Verdict  | Free domains                     |
+|-----------------|----------|----------------------------------|
+| Example Labs    | clear    | examplelabs.dev                  |
+| Sample Software | conflict | samplesoftware.dev               |
+```
+
+Each name then gets its own section: every domain with its status and, for each look-alike mark, the office,
+status, classes, owner and similarity score.
+
+> **Pre-screen, not legal advice.** It narrows a long list down to a few good candidates. Have a trademark
+> attorney confirm the one you pick before you spend money on the brand.
+
+## Why
+
+Naming usually goes: think of a name, find the `.com` taken, try twenty more, find one, and months later learn
+that a company in the same field registered something that sounds just like it. brand-check puts both checks in
+one report, so you drop bad names in minutes instead of after the logo is made.
+
+## What it checks
+
+| | Source | Account needed |
+|---|---|---|
+| **Domains** (`.com`, `.dev`, `.app`, any TLD) | [RDAP](https://about.rdap.org/), the registries' own successor to WHOIS | no |
+| **Trademarks**: EU marks and national marks of EU countries (including the Polish UPRP) | [TMview](https://www.tmdn.org/tmview/) API by the EUIPO | free EUIPO API key, [see setup](#trademark-search-setup) |
+
+### How "looks alike" is decided
+
+Examiners do not compare names letter by letter, and neither does brand-check. A mark is a look-alike from 80%
+similarity, which catches:
+
+- the same name in any spelling: `Off Hours`, `OFF-HOURS`, `offhours`;
+- one letter off: `Elzed` and `Elsed`;
+- the same sound: `Quick` and `Kwik`, `Phonics` and `Fonix`;
+- your name inside a longer mark: `Elzed` in `Elzed Systems`.
+
+Generic words (Labs, Studio, Software, Apps) are left out, so `Elzed Labs` is judged by `Elzed`, as a trademark
+examiner would do. Expired, refused and withdrawn marks are ignored.
+
+### Verdicts
+
+| Verdict | Meaning |
+|---|---|
+| `clear` | no live look-alike, at least one domain free |
+| `review` | a look-alike exists, but in other classes (other kinds of goods or services): usually fine, worth a look |
+| `conflict` | a live look-alike in one of **your** classes: pick another name |
+| `no-domain` | trademarks fine, but none of the domains you asked for is free |
+| `unchecked` | trademarks were not searched (no API key yet, or `--no-trademarks`) |
+
+## Install
+
+Needs [Node.js](https://nodejs.org/) 22 or newer.
+
+```sh
+git clone https://github.com/lukaszzychal/brand-check.git
+cd brand-check
+npm install
+```
 
 ## Use
 
-    npm install
-    npm run check -- "Elzed Labs" "Off Hours Software" --tlds com,dev --out report.md
+```sh
+npm run check -- "Elzed Labs"                                  # .com, software classes 9 and 42
+npm run check -- "Elzed Labs" "Long Game" --tlds com,dev,app   # several names and endings
+npm run check -- "Elzed" --classes 9,35,42 --out report.md     # extra class, save the report
+npm run check -- "Elzed" --no-trademarks                       # domains only, no key needed
+```
 
-Options: `--classes 9,42` (default: software and SaaS), `--tlds com,dev,app`, `--no-trademarks`, `--out file.md`.
+| Option | Default | |
+|---|---|---|
+| `--tlds com,dev,app` | `com` | domain endings to check |
+| `--classes 9,42` | `9,42` | [Nice classes](https://www.wipo.int/classifications/nice/nclpub/en/fr/) of your business, 1 to 45 |
+| `--out report.md` | none | also write the Markdown report to a file |
+| `--no-trademarks` | off | check domains only |
 
-## What it compares
+Which classes? For software, **9** (downloadable software, apps) and **42** (SaaS, hosted software) cover most
+cases. Add **35** for online shops and advertising, **41** for courses and education, **38** for messaging.
 
-A mark counts as a look-alike from 80% similarity: same name in any spelling, one letter off, the same sound
-(Quick and Kwik), or your name inside a longer mark. Generic words (Labs, Studio, Software) are ignored, so
-"Elzed Labs" is judged by "Elzed". Expired, refused and withdrawn marks are skipped. A look-alike in one of your
-classes is a **conflict**; in other classes it is a **review**.
+## Trademark search setup
 
-## Trademark search: setup
+1. Create a free account on the [EUIPO API Portal](https://dev.euipo.europa.eu) and register an application
+   (start in the sandbox).
+2. Subscribe the application to the **TMview Search** API (about 600 searches a day for free).
+3. Copy the example settings and fill in your application's client id and secret:
 
-1. Create a free EUIPO account and register an app on the API Portal, https://dev.euipo.europa.eu (sandbox first).
-2. Subscribe it to the TMview Search API (about 600 searches a day).
-3. Copy `.env.example` to `.env` and fill in the client id and secret. `.env` is git-ignored.
+   ```sh
+   cp .env.example .env
+   ```
 
-Status: the TMview adapter is not wired yet (endpoints get mapped against the portal docs once credentials exist).
-Until then the report says "unchecked" instead of pretending there are no conflicts.
+`.env` is git-ignored; never commit it or paste the secret anywhere.
 
-## Develop
+> **Status:** the TMview adapter is not wired yet. Until it is, trademark results show as `unchecked`; the tool
+> never reports `clear` without having searched.
 
-    npm test && npm run typecheck
+## Development
+
+```sh
+npm test            # unit tests (Vitest)
+npm run typecheck   # TypeScript, strict
+```
+
+```text
+src/
+  cli.ts                  entry point: reads options, runs checks, prints the report
+  cli-args.ts             option parsing and validation
+  names/similarity.ts     spelling, sound and containment similarity (pure)
+  trademarks/assess.ts    turns registry records into conflict / review findings (pure)
+  trademarks/registry.ts  the TrademarkRegistry port and record types
+  trademarks/tmview.ts    TMview adapter (credentials from .env)
+  domains/rdap.ts         domain availability over RDAP
+  report.ts               verdicts and the Markdown report
+```
+
+The core (similarity, assessment, report) has no I/O, so it is tested without network access; the network adapters
+take an injectable `fetch`. Contributions are welcome: open an issue first for anything larger than a fix.
+
+## License and attribution
+
+Licensed under the [Apache License 2.0](LICENSE). You may use, modify and redistribute it, also commercially,
+provided that you:
+
+- keep the [NOTICE](NOTICE) file, which names the author and links to this repository, with any copy or
+  derivative work you distribute;
+- keep the license text and mark the files you changed.
+
+Copyright 2026 [Łukasz Zychal](https://github.com/lukaszzychal) ·
+[github.com/lukaszzychal/brand-check](https://github.com/lukaszzychal/brand-check)

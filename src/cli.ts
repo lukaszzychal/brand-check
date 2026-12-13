@@ -15,7 +15,17 @@ async function searchAll(registry: TrademarkRegistry, name: string, classes: num
   return pages.flat();
 }
 
+function loadDotEnv(): void {
+  try {
+    process.loadEnvFile('.env');
+  } catch (e) {
+    // No .env is normal (domains-only use); anything else, like a malformed file, must be visible.
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+  }
+}
+
 async function main(): Promise<void> {
+  loadDotEnv();
   const opts = parseArgs(process.argv.slice(2));
   const setup = opts.trademarks ? registryFromEnv(process.env) : {};
   if (opts.trademarks && !setup.registry) console.error(`Trademarks skipped: ${setup.reason}`);
