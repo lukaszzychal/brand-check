@@ -67,6 +67,19 @@ Plik `.env` nie trafia do gita. Nie wklejaj sekretu nigdzie indziej.
 Stan: połączenie z TMview nie jest jeszcze gotowe. Do tego czasu znaki pokazują się jako `unchecked`; narzędzie
 nigdy nie napisze `clear`, jeśli niczego nie sprawdziło.
 
+## Poza tym narzędziem
+
+Zanim zdecydujesz się na nazwę, sprawdź też ręcznie:
+
+- **inne rejestry znaków** na rynkach, gdzie sprzedajesz: USPTO (USA), UKIPO (Wielka Brytania), WIPO Madrid
+  Monitor (rejestracje międzynarodowe);
+- **rejestry firm**: nazwa firmy jest chroniona nawet bez znaku towarowego (w Polsce KRS i CEIDG, w Wielkiej
+  Brytanii Companies House, na świecie OpenCorporates);
+- **faktyczne używanie**: wyszukiwarka z dopiskiem „app” lub „software”, Product Hunt, Crunchbase i sklepy z
+  aplikacjami (App Store, Google Play, Chrome Web Store);
+- **nazwy kont**: GitHub, npm i sieci społecznościowe, z których chcesz korzystać;
+- **znaczenie** nazwy w językach Twoich rynków.
+
 ## Problemy
 
 - **Domeny mają status `unknown`:** serwer rejestru nie odpowiedział lub ograniczył liczbę zapytań. Odczekaj
