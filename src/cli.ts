@@ -1,0 +1,42 @@
+#!/usr/bin/env -S npx tsx
+import { writeFileSync } from 'node:fs';
+import { parseArgs } from './cli-args.ts';
+import { checkDomain } from './domains/rdap.ts';
+import { normalize, spellings } from './names/similarity.ts';
+import { assess, distinctivePart } from './trademarks/assess.ts';
+import type { TrademarkRecord, TrademarkRegistry } from './trademarks/registry.ts';
+import { registryFromEnv } from './trademarks/tmview.ts';
+import { renderReport, type NameResult } from './report.ts';
+
+async function searchAll(registry: TrademarkRegistry, name: string, classes: number[]): Promise<TrademarkRecord[]> {
+  // Ask without class filter: a look-alike in another class is still worth a "review".
+  const terms = [...new Set([...spellings(name), ...spellings(distinctivePart(name))])];
+  const pages = await Promise.all(terms.map((t) => registry.search(t, classes)));
+  return pages.flat();
+}
+
+async function main(): Promise<void> {
+  const opts = parseArgs(process.argv.slice(2));
+  const setup = opts.trademarks ? registryFromEnv(process.env) : {};
+  if (opts.trademarks && !setup.registry) console.error(`Trademarks skipped: ${setup.reason}`);
+
+  const results: NameResult[] = [];
+  for (const name of opts.names) {
+    const domains = [];
+    for (const tld of opts.tlds) {
+      const domain = `${normalize(name)}.${tld}`;
+      domains.push({ domain, status: await checkDomain(domain) }); // one at a time: rdap.org rate-limits bursts
+    }
+    const findings = setup.registry ? assess(name, await searchAll(setup.registry, name, opts.classes), opts.classes) : [];
+    results.push({ name, domains, findings, trademarksChecked: Boolean(setup.registry) });
+  }
+
+  const report = renderReport(results, { classes: opts.classes, date: new Date().toISOString().slice(0, 10) });
+  process.stdout.write(report);
+  if (opts.out) writeFileSync(opts.out, report);
+}
+
+main().catch((e: unknown) => {
+  console.error(e instanceof Error ? e.message : String(e));
+  process.exitCode = 1;
+});
