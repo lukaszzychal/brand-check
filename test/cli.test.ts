@@ -4,14 +4,20 @@ import { parseArgs } from '../src/cli-args.ts';
 describe('parseArgs', () => {
   it('reads names, classes and TLDs with sensible defaults', () => {
     expect(parseArgs(['Elzed Labs', 'Off Hours'])).toEqual({
-      names: ['Elzed Labs', 'Off Hours'], classes: [9, 42], tlds: ['com'], trademarks: true, out: undefined,
+      names: ['Elzed Labs', 'Off Hours'], classes: [9, 42], tlds: ['com'], skip: [], out: undefined,
     });
   });
 
   it('accepts explicit options', () => {
     expect(parseArgs(['Elzed', '--classes', '9,35,42', '--tlds', 'com,dev,app', '--no-trademarks', '--out', 'r.md'])).toEqual({
-      names: ['Elzed'], classes: [9, 35, 42], tlds: ['com', 'dev', 'app'], trademarks: false, out: 'r.md',
+      names: ['Elzed'], classes: [9, 35, 42], tlds: ['com', 'dev', 'app'], skip: ['trademarks'], out: 'r.md',
     });
+  });
+
+  it('skips chosen groups of checks', () => {
+    expect(parseArgs(['X', '--skip', 'apps,meaning']).skip).toEqual(['apps', 'meaning']);
+    expect(parseArgs(['X', '--skip', 'handles', '--no-trademarks']).skip).toEqual(['handles', 'trademarks']);
+    expect(() => parseArgs(['X', '--skip', 'weather'])).toThrow(/can skip/i);
   });
 
   it('rejects bad input with a clear message', () => {
