@@ -1,5 +1,7 @@
 node_modules/
-.env
+# Any env file or copy of one (e.g. "'.env copy.example'" from Finder) may hold keys; only the template is tracked.
+.env*
+!.env.example
 reports/
 .codegraph/
 report*.md
