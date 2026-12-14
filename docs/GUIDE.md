@@ -78,10 +78,11 @@ cp .env.example .env
 
 | Variable | Where to get it | Status |
 |---|---|---|
-| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | https://dev.euipo.europa.eu: register an app (sandbox first) and subscribe it to **TMview Search** (about 600 searches a day free) | connection not finished yet |
+| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | https://dev.euipo.europa.eu: register an app and subscribe it to **TMview Search** (about 600 searches a day free; production for real data) | works |
 | `COMPANIES_HOUSE_API_KEY` | https://developer.company-information.service.gov.uk: free, a few minutes | works |
-| `USPTO_API_KEY` | https://account.uspto.gov/api-manager | connection not finished yet |
 | `CEIDG_API_TOKEN` | applied for on https://www.biznes.gov.pl | connection not finished yet |
+
+US trademarks are checked by hand: the USPTO API looks marks up by serial number only, not by name.
 
 `.env` never goes into git. Do not paste a secret anywhere else. A check without a key shows as `skipped` (or
 `unchecked` for trademarks); the tool never says `clear` without having searched.

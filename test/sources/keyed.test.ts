@@ -33,10 +33,10 @@ describe('Companies House', () => {
 });
 
 describe('pending sources', () => {
-  it('lists USPTO and CEIDG as skipped with what the owner has to do', async () => {
+  it('lists USPTO and CEIDG as skipped with the reason', async () => {
     const results = await pendingSources.run('Elzed', ctx(fakeFetch({})));
     expect(results.map((r) => [r.source, r.status])).toEqual([['USPTO', 'skipped'], ['CEIDG', 'skipped']]);
-    expect(results[0]?.note).toMatch(/USPTO_API_KEY/);
+    expect(results[0]?.note).toMatch(/by hand/);
     expect(results[1]?.note).toMatch(/CEIDG_API_TOKEN/);
   });
 });

@@ -5,7 +5,7 @@ import { checkDomain } from './domains/rdap.ts';
 import { normalize, spellings } from './names/similarity.ts';
 import { assess, distinctivePart } from './trademarks/assess.ts';
 import type { TrademarkRecord, TrademarkRegistry } from './trademarks/registry.ts';
-import { registryFromEnv } from './trademarks/tmview.ts';
+import { registryFromEnv, TrademarkSearchError } from './trademarks/tmview.ts';
 import { manualChecks } from './manual.ts';
 import { renderReport, type NameResult } from './report.ts';
 import { runChecks } from './sources/index.ts';
@@ -41,9 +41,22 @@ async function main(): Promise<void> {
       const domain = `${normalize(name)}.${tld}`;
       domains.push({ domain, status: await checkDomain(domain) }); // one at a time: rdap.org rate-limits bursts
     }
-    const findings = setup.registry ? assess(name, await searchAll(setup.registry, name, opts.classes), opts.classes) : [];
+    let findings: ReturnType<typeof assess> = [];
+    let trademarksChecked = false;
+    let trademarkNote = setup.reason;
+    if (setup.registry) {
+      try {
+        findings = assess(name, await searchAll(setup.registry, name, opts.classes), opts.classes);
+        trademarksChecked = true;
+      } catch (e) {
+        // A refused or failed search must read as "not checked", never as "no conflicts".
+        if (!(e instanceof TrademarkSearchError)) throw e;
+        trademarkNote = e.message;
+        console.error(`Trademarks not checked for ${name}: ${e.message}`);
+      }
+    }
     const checks = await runChecks(name, ctx, opts.skip);
-    results.push({ name, domains, findings, trademarksChecked: Boolean(setup.registry), checks, manual: manualChecks(name) });
+    results.push({ name, domains, findings, trademarksChecked, trademarkNote, checks, manual: manualChecks(name) });
   }
 
   const report = renderReport(results, { classes: opts.classes, date: new Date().toISOString().slice(0, 10) });

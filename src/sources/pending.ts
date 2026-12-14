@@ -6,7 +6,8 @@ export const pendingSources: Source = {
   category: 'trademark',
   async run(name) {
     return [
-      { source: 'USPTO', category: 'trademark', target: name, status: 'skipped', hits: [], note: 'needs USPTO_API_KEY (free, account.uspto.gov/api-manager); adapter wired once the key exists' },
+      // TSDR, the USPTO trademark API, looks marks up by serial number only; there is no public search by name.
+      { source: 'USPTO', category: 'trademark', target: name, status: 'skipped', hits: [], note: 'no search-by-name API, check by hand (link below)' },
       { source: 'CEIDG', category: 'company', target: name, status: 'skipped', hits: [], note: 'needs CEIDG_API_TOKEN (free, applied for on biznes.gov.pl); adapter wired once the token exists' },
     ];
   },

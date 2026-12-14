@@ -77,10 +77,11 @@ cp .env.example .env
 
 | Zmienna | Skąd | Stan |
 |---|---|---|
-| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | https://dev.euipo.europa.eu: zarejestruj aplikację (najpierw piaskownica) i zasubskrybuj **TMview Search** (ok. 600 wyszukiwań dziennie za darmo) | połączenie jeszcze niegotowe |
+| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | https://dev.euipo.europa.eu: zarejestruj aplikację i zasubskrybuj **TMview Search** (ok. 600 wyszukiwań dziennie za darmo; prawdziwe dane tylko w produkcji) | działa |
 | `COMPANIES_HOUSE_API_KEY` | https://developer.company-information.service.gov.uk: za darmo, kilka minut | działa |
-| `USPTO_API_KEY` | https://account.uspto.gov/api-manager | połączenie jeszcze niegotowe |
 | `CEIDG_API_TOKEN` | wniosek na https://www.biznes.gov.pl | połączenie jeszcze niegotowe |
+
+Znaki w USA sprawdzasz ręcznie: API USPTO szuka znaków tylko po numerze zgłoszenia, nie po nazwie.
 
 Plik `.env` nie trafia do gita. Nie wklejaj sekretów nigdzie indziej. Sprawdzenie bez klucza ma status `skipped`
 (a znaki `unchecked`); narzędzie nigdy nie napisze `clear`, jeśli czegoś nie sprawdziło.

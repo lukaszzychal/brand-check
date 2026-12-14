@@ -8,6 +8,8 @@ export interface NameResult {
   domains: Array<{ domain: string; status: DomainStatus }>;
   findings: Finding[];
   trademarksChecked: boolean;
+  /** Why trademarks were not checked (no key, not subscribed, limit reached). */
+  trademarkNote?: string;
   checks: CheckResult[];
   manual: ManualCheck[];
 }
@@ -37,7 +39,7 @@ function takenHandles(r: NameResult): string {
 }
 
 function trademarkLines(r: NameResult): string[] {
-  if (!r.trademarksChecked) return ['Not checked (TMview needs an EUIPO API key).'];
+  if (!r.trademarksChecked) return [`Not checked: ${inline(r.trademarkNote ?? 'TMview needs an EUIPO API key')}.`];
   if (r.findings.length === 0) return ['No live look-alike trademarks found.'];
   return [
     '| Risk | Mark | Office | Status | Classes | Owner | Similarity |',

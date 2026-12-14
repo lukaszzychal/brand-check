@@ -44,7 +44,7 @@ one report, so you drop bad names in minutes instead of after the logo is made.
 | **Meaning** in other languages | [Wiktionary](https://en.wiktionary.org/) | no |
 | **Trademarks**: EU and national marks of EU countries (including the Polish UPRP) | [TMview](https://www.tmdn.org/tmview/) API by the EUIPO | free key, [setup](#keys) |
 | **UK companies** | [Companies House](https://developer.company-information.service.gov.uk/) | free key, [setup](#keys) |
-| **US trademarks**, **Polish sole traders** | USPTO, CEIDG | planned, [setup](#keys) |
+| **Polish sole traders** | CEIDG | planned, [setup](#keys) |
 
 **Checked by hand** (no API, or the site's terms forbid automated queries): Google, Google Play, Chrome Web Store,
 Product Hunt, X, Instagram, LinkedIn, KRS, CEIDG, EUIPO eSearch, WIPO Global Brand Database and USPTO search.
@@ -114,10 +114,12 @@ cp .env.example .env
 
 | Variable | Where to get it | Status |
 |---|---|---|
-| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | [EUIPO API Portal](https://dev.euipo.europa.eu): register an app (sandbox first), subscribe it to **TMview Search** (about 600 searches a day free) | adapter not wired yet |
+| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | [EUIPO API Portal](https://dev.euipo.europa.eu): register an app and subscribe it to **TMview Search** (about 600 searches a day free; production for real data) | works |
 | `COMPANIES_HOUSE_API_KEY` | [Companies House developer hub](https://developer.company-information.service.gov.uk): free, a few minutes | works |
-| `USPTO_API_KEY` | [USPTO API Key Manager](https://account.uspto.gov/api-manager) | adapter not wired yet |
 | `CEIDG_API_TOKEN` | applied for on [biznes.gov.pl](https://www.biznes.gov.pl) | adapter not wired yet |
+
+US trademarks stay on the by-hand list: the USPTO trademark API (TSDR) looks marks up by serial number only, with no
+search by name.
 
 A check that has no key, or whose adapter is not wired yet, shows as `skipped` or `unchecked`; the tool never
 reports `clear` for something it did not search.

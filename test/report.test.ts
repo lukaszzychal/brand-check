@@ -39,6 +39,11 @@ describe('renderReport', () => {
     expect(md).toMatch(/not legal advice/i);
   });
 
+  it('says why trademarks were not checked', () => {
+    const md = renderReport([{ ...clean, trademarksChecked: false, trademarkNote: 'your EUIPO app is not subscribed' }], { classes: [9], date: 'd' });
+    expect(md).toContain('Not checked: your EUIPO app is not subscribed.');
+  });
+
   it('shows handles in a table and search results as linked lists', () => {
     const md = renderReport([{
       ...clean,

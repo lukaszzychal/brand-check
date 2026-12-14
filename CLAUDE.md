@@ -19,7 +19,8 @@ UK companies (Companies House), EU trademarks (TMview, pending), plus a by-hand 
 
 ## Status (2026-12-14)
 - Working: all keyless sources; Companies House with the owner's key (verified live).
-- Pending owner keys: EUIPO TMview (`EUIPO_CLIENT_ID`/`SECRET`, production on dev.euipo.europa.eu if allowed, else
-  sandbox), USPTO (`USPTO_API_KEY`), CEIDG (`CEIDG_API_TOKEN`; dane.biznes.gov.pl was down). Adapters in
-  `src/trademarks/tmview.ts` and `src/sources/pending.ts` get wired once keys exist.
+- TMview adapter wired from the portal's OpenAPI (token, RSQL `=fuzzy=` query, record mapping); owner's production keys
+  get a token, but the app still has to be subscribed to the TMview Search plan ("Not registered to plan" until then).
+- USPTO: TSDR has no search by name (serial number only), so it stays by-hand; no key needed.
+- CEIDG (`CEIDG_API_TOKEN`) pending: dane.biznes.gov.pl was down.
 - KRS has no name-search API: by-hand only.
