@@ -4,22 +4,24 @@
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-339933)
 
-**Check a brand name before you fall in love with it.** One command tells you which domains are still free and
-whether a live trademark that looks or sounds like your name already exists in your line of business.
+**Check a brand name before you fall in love with it.** One command tells you which domains, handles and package
+names are still free, whether a live trademark, app or company that looks or sounds like your name already exists,
+and what the word means in other languages.
 
 📖 [User guide](docs/GUIDE.md) · 🇵🇱 [Instrukcja po polsku](docs/GUIDE.pl.md)
 
 ```text
 $ npm run check -- "Example Labs" "Sample Software" --tlds com,dev      # illustrative output
 
-| Name            | Verdict  | Free domains                     |
-|-----------------|----------|----------------------------------|
-| Example Labs    | clear    | examplelabs.dev                  |
-| Sample Software | conflict | samplesoftware.dev               |
+| Name            | Verdict  | Free domains       | Taken handles        |
+|-----------------|----------|--------------------|----------------------|
+| Example Labs    | clear    | examplelabs.dev    | -                    |
+| Sample Software | conflict | samplesoftware.dev | GitHub samplesoftware |
 ```
 
-Each name then gets its own section: every domain with its status and, for each look-alike mark, the office,
-status, classes, owner and similarity score.
+Each name then gets its own section: domains, look-alike trademarks (office, status, classes, owner, similarity),
+a table of handles and package names, similar apps, companies and mentions with links, dictionary meanings, and a
+checklist of ready-made search links for the places that cannot be checked automatically.
 
 > **Pre-screen, not legal advice.** It narrows a long list down to a few good candidates. Have a trademark
 > attorney confirm the one you pick before you spend money on the brand.
@@ -32,10 +34,21 @@ one report, so you drop bad names in minutes instead of after the logo is made.
 
 ## What it checks
 
-| | Source | Account needed |
+| Check | Source | Key needed |
 |---|---|---|
 | **Domains** (`.com`, `.dev`, `.app`, any TLD) | [RDAP](https://about.rdap.org/), the registries' own successor to WHOIS | no |
-| **Trademarks**: EU marks and national marks of EU countries (including the Polish UPRP) | [TMview](https://www.tmdn.org/tmview/) API by the EUIPO | free EUIPO API key, [see setup](#trademark-search-setup) |
+| **Handles**: GitHub, Bluesky | GitHub API, Bluesky (AT Protocol) | no |
+| **Package names**: npm, PyPI, crates.io, Packagist | the registries' public APIs | no |
+| **Apps**: App Store (iOS and macOS) | [iTunes Search API](https://performance-partners.apple.com/search-api) | no |
+| **Mentions**: startups and projects using the name | [Hacker News search](https://hn.algolia.com/api), [Wikidata](https://www.wikidata.org/) | no |
+| **Meaning** in other languages | [Wiktionary](https://en.wiktionary.org/) | no |
+| **Trademarks**: EU and national marks of EU countries (including the Polish UPRP) | [TMview](https://www.tmdn.org/tmview/) API by the EUIPO | free key, [setup](#keys) |
+| **UK companies** | [Companies House](https://developer.company-information.service.gov.uk/) | free key, [setup](#keys) |
+| **US trademarks**, **Polish sole traders** | USPTO, CEIDG | planned, [setup](#keys) |
+
+**Checked by hand** (no API, or the site's terms forbid automated queries): Google, Google Play, Chrome Web Store,
+Product Hunt, X, Instagram, LinkedIn, KRS, CEIDG, EUIPO eSearch, WIPO Global Brand Database and USPTO search.
+The report lists them as a checklist with the search already filled in.
 
 ### How "looks alike" is decided
 
@@ -55,7 +68,7 @@ examiner would do. Expired, refused and withdrawn marks are ignored.
 | Verdict | Meaning |
 |---|---|
 | `clear` | no live look-alike, at least one domain free |
-| `review` | a look-alike exists, but in other classes (other kinds of goods or services): usually fine, worth a look |
+| `review` | a look-alike mark in other classes, or a similar App Store app or active UK company: worth a look |
 | `conflict` | a live look-alike in one of **your** classes: pick another name |
 | `no-domain` | trademarks fine, but none of the domains you asked for is free |
 | `unchecked` | trademarks were not searched (no API key yet, or `--no-trademarks`) |
@@ -76,7 +89,7 @@ npm install
 npm run check -- "Elzed Labs"                                  # .com, software classes 9 and 42
 npm run check -- "Elzed Labs" "Long Game" --tlds com,dev,app   # several names and endings
 npm run check -- "Elzed" --classes 9,35,42 --out report.md     # extra class, save the report
-npm run check -- "Elzed" --no-trademarks                       # domains only, no key needed
+npm run check -- "Elzed" --skip apps,mentions,meaning          # leave out groups of checks
 ```
 
 | Option | Default | |
@@ -84,26 +97,30 @@ npm run check -- "Elzed" --no-trademarks                       # domains only, n
 | `--tlds com,dev,app` | `com` | domain endings to check |
 | `--classes 9,42` | `9,42` | [Nice classes](https://www.wipo.int/classifications/nice/nclpub/en/fr/) of your business, 1 to 45 |
 | `--out report.md` | none | also write the Markdown report to a file |
-| `--no-trademarks` | off | check domains only |
+| `--skip apps,meaning` | none | leave out groups: `domains`, `trademarks`, `handles`, `apps`, `companies`, `mentions`, `meaning` |
+| `--no-trademarks` | off | same as `--skip trademarks` |
 
 Which classes? For software, **9** (downloadable software, apps) and **42** (SaaS, hosted software) cover most
 cases. Add **35** for online shops and advertising, **41** for courses and education, **38** for messaging.
 
-## Trademark search setup
+## Keys
 
-1. Create a free account on the [EUIPO API Portal](https://dev.euipo.europa.eu) and register an application
-   (start in the sandbox).
-2. Subscribe the application to the **TMview Search** API (about 600 searches a day for free).
-3. Copy the example settings and fill in your application's client id and secret:
+Everything except the checks below works without any account. Keys go into `.env` (git-ignored; never commit it
+or paste a secret anywhere):
 
-   ```sh
-   cp .env.example .env
-   ```
+```sh
+cp .env.example .env
+```
 
-`.env` is git-ignored; never commit it or paste the secret anywhere.
+| Variable | Where to get it | Status |
+|---|---|---|
+| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | [EUIPO API Portal](https://dev.euipo.europa.eu): register an app (sandbox first), subscribe it to **TMview Search** (about 600 searches a day free) | adapter not wired yet |
+| `COMPANIES_HOUSE_API_KEY` | [Companies House developer hub](https://developer.company-information.service.gov.uk): free, a few minutes | works |
+| `USPTO_API_KEY` | [USPTO API Key Manager](https://account.uspto.gov/api-manager) | adapter not wired yet |
+| `CEIDG_API_TOKEN` | applied for on [biznes.gov.pl](https://www.biznes.gov.pl) | adapter not wired yet |
 
-> **Status:** the TMview adapter is not wired yet. Until it is, trademark results show as `unchecked`; the tool
-> never reports `clear` without having searched.
+A check that has no key, or whose adapter is not wired yet, shows as `skipped` or `unchecked`; the tool never
+reports `clear` for something it did not search.
 
 ## Development
 
@@ -121,11 +138,15 @@ src/
   trademarks/registry.ts  the TrademarkRegistry port and record types
   trademarks/tmview.ts    TMview adapter (credentials from .env)
   domains/rdap.ts         domain availability over RDAP
+  sources/                handles, packages, App Store, Hacker News, Wikidata, Wiktionary, Companies House
+  sources/index.ts        the list of sources and --skip groups
+  manual.ts               search links for the by-hand checklist
   report.ts               verdicts and the Markdown report
 ```
 
-The core (similarity, assessment, report) has no I/O, so it is tested without network access; the network adapters
-take an injectable `fetch`. Contributions are welcome: open an issue first for anything larger than a fix.
+The core (similarity, assessment, report) has no I/O, so it is tested without network access; every source takes
+an injectable `fetch`. Adding a source means one file implementing `Source` in `src/sources/` and one line in
+`src/sources/index.ts`. Contributions are welcome: open an issue first for anything larger than a fix.
 
 ## License and attribution
 

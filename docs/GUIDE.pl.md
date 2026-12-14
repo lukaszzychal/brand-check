@@ -1,7 +1,7 @@
 # brand-check: instrukcja po polsku
 
-Narzędzie sprawdza nazwę marki, zanim kupisz domenę: które domeny są wolne i czy ktoś nie ma już zarejestrowanego
-znaku towarowego, który wygląda lub brzmi podobnie, w Twojej branży. To wstępne sito, nie opinia prawna: nazwę,
+Narzędzie sprawdza nazwę marki, zanim kupisz domenę: które domeny, nazwy kont i pakietów są wolne, czy istnieje już
+podobnie wyglądający lub brzmiący znak towarowy, aplikacja albo firma, i co to słowo znaczy w innych językach. To wstępne sito, nie opinia prawna: nazwę,
 którą wybierzesz, potwierdź u rzecznika patentowego.
 
 ## Instalacja (raz)
@@ -20,10 +20,11 @@ npm install
 npm run check -- "Elzed Labs"                                   # domena .com, klasy 9 i 42
 npm run check -- "Elzed Labs" "Long Game" --tlds com,dev,app    # kilka nazw i końcówek
 npm run check -- "Elzed" --classes 9,35,42 --out raport.md      # dodatkowa klasa, zapis do pliku
-npm run check -- "Elzed" --no-trademarks                        # tylko domeny, bez klucza EUIPO
+npm run check -- "Elzed" --skip apps,mentions,meaning           # pominięcie wybranych grup
 ```
 
-Nazwy z spacjami bierz w cudzysłów. `--` po `npm run check` jest potrzebne, żeby npm przekazał opcje dalej.
+Grupy do pominięcia: `domains`, `trademarks`, `handles`, `apps`, `companies`, `mentions`, `meaning`
+(`--no-trademarks` to skrót od `--skip trademarks`). Nazwy ze spacjami bierz w cudzysłów. `--` po `npm run check` jest potrzebne, żeby npm przekazał opcje dalej.
 
 ### Jakie klasy (klasyfikacja nicejska)?
 
@@ -42,7 +43,7 @@ Dla aplikacji zwykle wystarczy domyślne 9 i 42.
 | Werdykt | Co znaczy | Co zrobić |
 |---|---|---|
 | `clear` | brak podobnych żywych znaków, jest wolna domena | kandydat do sprawdzenia u rzecznika |
-| `review` | podobny znak istnieje, ale w innych klasach | zwykle OK; zobacz, czym zajmuje się właściciel |
+| `review` | podobny znak w innych klasach albo podobna aplikacja lub aktywna firma w UK | zwykle OK; zobacz, kto jest właścicielem |
 | `conflict` | podobny żywy znak w **Twoich** klasach | szukaj innej nazwy |
 | `no-domain` | znaki OK, ale żadna z podanych domen nie jest wolna | sprawdź inne końcówki (`--tlds`) |
 | `unchecked` | znaki nie zostały sprawdzone | dodaj klucz EUIPO (niżej) |
@@ -51,39 +52,44 @@ Dla aplikacji zwykle wystarczy domyślne 9 i 42.
 albo Twoja nazwa w dłuższym znaku. Słowa ogólne (Labs, Studio, Software) są pomijane, więc „Elzed Labs” jest
 porównywane jako „Elzed”.
 
-## Klucz do wyszukiwania znaków (EUIPO, za darmo)
+## Co jest w raporcie
 
-1. Załóż konto na https://dev.euipo.europa.eu i zarejestruj aplikację (najpierw w piaskownicy, „sandbox”).
-2. Zasubskrybuj dla niej API **TMview Search** (około 600 wyszukiwań dziennie za darmo). TMview obejmuje znaki
-   unijne i krajowe z UE, w tym polskie z UPRP.
-3. Skopiuj ustawienia i wpisz identyfikator oraz sekret aplikacji:
+Dla każdej nazwy:
 
-   ```sh
-   cp .env.example .env
-   ```
+1. **Domeny**: wolne lub zajęte.
+2. **Znaki towarowe** (TMview: unijne i krajowe, w tym polskie z UPRP): podobne znaki z właścicielem i klasami.
+3. **Konta i pakiety**: GitHub, Bluesky, npm, PyPI, crates.io, Packagist; przy zajętych jest link do właściciela.
+4. **Aplikacje, firmy, wzmianki i znaczenie**: podobne aplikacje w App Store (iOS i macOS), aktywne firmy w UK,
+   wpisy na Hacker News i w Wikidata z tą nazwą oraz znaczenie każdego słowa w innych językach (Wiktionary).
+   Przeczytaj znaczenia: ładne u nas słowo bywa gdzie indziej wulgarne albo śmieszne.
+5. **Do sprawdzenia ręcznie**: lista linków z wpisanym już wyszukiwaniem, dla miejsc bez API albo z regulaminem
+   zabraniającym automatyzacji: Google, Google Play, Chrome Web Store, Product Hunt, X, Instagram, LinkedIn, KRS,
+   CEIDG, EUIPO eSearch, WIPO Global Brand Database, USPTO.
 
-Plik `.env` nie trafia do gita. Nie wklejaj sekretu nigdzie indziej.
+## Klucze (wszystkie opcjonalne)
 
-Stan: połączenie z TMview nie jest jeszcze gotowe. Do tego czasu znaki pokazują się jako `unchecked`; narzędzie
-nigdy nie napisze `clear`, jeśli niczego nie sprawdziło.
+Bez żadnego klucza działają: domeny, konta, pakiety, App Store, Hacker News, Wikidata i Wiktionary. Skopiuj plik
+ustawień i wpisz klucze, które masz:
 
-## Poza tym narzędziem
+```sh
+cp .env.example .env
+```
 
-Zanim zdecydujesz się na nazwę, sprawdź też ręcznie:
+| Zmienna | Skąd | Stan |
+|---|---|---|
+| `EUIPO_CLIENT_ID`, `EUIPO_CLIENT_SECRET` | https://dev.euipo.europa.eu: zarejestruj aplikację (najpierw piaskownica) i zasubskrybuj **TMview Search** (ok. 600 wyszukiwań dziennie za darmo) | połączenie jeszcze niegotowe |
+| `COMPANIES_HOUSE_API_KEY` | https://developer.company-information.service.gov.uk: za darmo, kilka minut | działa |
+| `USPTO_API_KEY` | https://account.uspto.gov/api-manager | połączenie jeszcze niegotowe |
+| `CEIDG_API_TOKEN` | wniosek na https://www.biznes.gov.pl | połączenie jeszcze niegotowe |
 
-- **inne rejestry znaków** na rynkach, gdzie sprzedajesz: USPTO (USA), UKIPO (Wielka Brytania), WIPO Madrid
-  Monitor (rejestracje międzynarodowe);
-- **rejestry firm**: nazwa firmy jest chroniona nawet bez znaku towarowego (w Polsce KRS i CEIDG, w Wielkiej
-  Brytanii Companies House, na świecie OpenCorporates);
-- **faktyczne używanie**: wyszukiwarka z dopiskiem „app” lub „software”, Product Hunt, Crunchbase i sklepy z
-  aplikacjami (App Store, Google Play, Chrome Web Store);
-- **nazwy kont**: GitHub, npm i sieci społecznościowe, z których chcesz korzystać;
-- **znaczenie** nazwy w językach Twoich rynków.
+Plik `.env` nie trafia do gita. Nie wklejaj sekretów nigdzie indziej. Sprawdzenie bez klucza ma status `skipped`
+(a znaki `unchecked`); narzędzie nigdy nie napisze `clear`, jeśli czegoś nie sprawdziło.
 
 ## Problemy
 
-- **Domeny mają status `unknown`:** serwer rejestru nie odpowiedział lub ograniczył liczbę zapytań. Odczekaj
-  minutę i uruchom ponownie.
+- **Domeny lub konta mają status `unknown`:** serwis nie odpowiedział albo ograniczył liczbę zapytań (GitHub
+  pozwala na 60 sprawdzeń na godzinę bez logowania, Apple na ok. 20 wyszukiwań na minutę). Odczekaj chwilę i
+  uruchom ponownie.
 - **`a Nice class is a number from 1 to 45`:** literówka w `--classes`, np. `9,42` bez spacji.
 - **`needs at least one letter or digit`:** nazwa złożona z samych znaków specjalnych.
 
