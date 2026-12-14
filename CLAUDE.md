@@ -9,7 +9,7 @@ UK companies (Companies House), EU trademarks (TMview, pending), plus a by-hand 
 
 ## Working rules
 - TDD: tests first (Vitest), Detroit style, fake `fetch` from test/sources/helpers.ts; no network in tests.
-- Before a commit: `npm test && npm run typecheck`, and `gitleaks dir .` (the repo is public).
+- Before a commit: `npm test && npm run typecheck`, and `gitleaks git .` (the repo is public; `gitleaks dir .` also flags the ignored `.env`, which is expected).
 - Keys live only in `.env` (git-ignored, every `.env*` except `.env.example`). Never print, log or echo a key; check
   presence with `grep -c '^NAME=.\+' .env`.
 - Verify an API's terms and endpoints before writing an adapter. Never scrape sites whose terms forbid automation:
